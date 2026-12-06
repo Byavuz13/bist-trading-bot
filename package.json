@@ -1,0 +1,27 @@
+{
+  "name": "bist-trading-bot",
+  "version": "1.0.0",
+  "description": "Borsa İstanbul (BIST) için modüler strateji, backtest, risk yönetimi ve paper trading (sanal alım-satım) botu.",
+  "type": "module",
+  "main": "src/index.ts",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "backtest": "node src/cli.ts backtest",
+    "paper": "node src/cli.ts paper",
+    "signal": "node src/cli.ts signal",
+    "test": "node --test tests/*.test.ts"
+  },
+  "keywords": [
+    "bist",
+    "borsa-istanbul",
+    "trading-bot",
+    "algorithmic-trading",
+    "backtesting",
+    "paper-trading",
+    "typescript"
+  ],
+  "license": "MIT"
+}
