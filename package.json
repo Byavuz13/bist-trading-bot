@@ -12,6 +12,7 @@
     "backtest": "node src/cli.ts backtest",
     "paper": "node src/cli.ts paper",
     "signal": "node src/cli.ts signal",
+    "radar": "node src/cli.ts radar",
     "test": "node --test tests/*.test.ts"
   },
   "keywords": [

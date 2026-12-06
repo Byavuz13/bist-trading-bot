@@ -1,10 +1,12 @@
 import { parseArgs } from 'node:util';
-import { isBistMarketOpen, loadConfig } from './config.ts';
+import { isBistMarketOpen, loadConfig, loadEnvFile } from './config.ts';
 import { loadCandlesFromCsv, saveCandlesToCsv } from './data/csv.ts';
 import { generateSyntheticCandles } from './data/synthetic.ts';
 import { fetchBistCandles, stripBistSuffix } from './data/yahoo.ts';
 import { runBacktest } from './engine/backtester.ts';
 import { PaperBroker } from './engine/paperBroker.ts';
+import { dispatchRadarAlerts, formatRadarAlertText } from './events/notifier.ts';
+import { runEventRadar } from './events/radar.ts';
 import { createStrategy, listStrategies } from './strategies/base.ts';
 import type { Candle } from './types.ts';
 
@@ -22,6 +24,7 @@ Komutlar:
   signal       Hisseler için güncel AL/SAT/BEKLE sinyali üretir
   paper        Sanal portföy (Paper Trading) ile simülasyon çalıştırır
   fetch        Yahoo Finance (.IS) üzerinden CSV mum verisi indirir
+  radar        Akademik makale, CISA/RSS haber ve fiyat/hacim anomali radarı
 
 Ortak Seçenekler:
   --symbol <KOD>          Tek hisse kodu (örn. THYAO)
@@ -33,6 +36,10 @@ Ortak Seçenekler:
   --csv <DOSYA>           Yerel CSV dosyasından veri oku
   --out <DOSYA>           fetch komutu için çıktı CSV dosyası
   --portfolio <DOSYA>     Paper portföy JSON dosyası (varsayılan: portfolio.json)
+  --watchlist <KAPSAM>    radar için: bist | global | all (varsayılan: all)
+  --rss <URL1,URL2>       radar için ek RSS/Atom akış URL'leri
+  --notify                radar sonuçlarını Telegram/Webhook'a gönder
+  --json                  radar çıktısını JSON formatında yazdır
   --offline               İnternet olmadan deterministik sentetik BIST verisi kullan
   --once                  Paper modunda tek tur çalıştır ve çık
   --ignore-market-hours   BIST seans saatleri dışında da paper kontrolü yap
@@ -85,6 +92,10 @@ async function runCli(): Promise<void> {
       csv: { type: 'string' },
       out: { type: 'string' },
       portfolio: { type: 'string' },
+      watchlist: { type: 'string' },
+      rss: { type: 'string' },
+      notify: { type: 'boolean', default: false },
+      json: { type: 'boolean', default: false },
       offline: { type: 'boolean', default: false },
       once: { type: 'boolean', default: false },
       'ignore-market-hours': { type: 'boolean', default: false },
@@ -243,6 +254,49 @@ async function runCli(): Promise<void> {
       setInterval(() => {
         runStep().catch((err) => console.error('Paper step hatası:', err));
       }, config.pollIntervalSec * 1000);
+    }
+    return;
+  }
+
+  if (command === 'radar') {
+    const fileEnv = await loadEnvFile();
+    const env = { ...fileEnv, ...process.env };
+    const rawWatchlist = (values.watchlist ?? 'all').toLowerCase();
+    const watchlist =
+      rawWatchlist === 'bist' || rawWatchlist === 'global' || rawWatchlist === 'all'
+        ? rawWatchlist
+        : 'all';
+
+    const rssRaw = values.rss ?? env.RADAR_RSS_URLS ?? '';
+    const rssUrls = rssRaw
+      .split(',')
+      .map((u) => u.trim())
+      .filter(Boolean);
+
+    const report = await runEventRadar({
+      offline: values.offline,
+      watchlist,
+      rssUrls,
+    });
+
+    if (values.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`\n${formatRadarAlertText(report)}`);
+      console.log(
+        `\nÖzet: ${report.eventsScanned} olay tarandı | ${report.alerts.length} tematik eşleşme | ${report.anomalies.length} varlık tarandı | ${report.rotations.length} rotasyon sinyali`,
+      );
+    }
+
+    if (values.notify) {
+      const dispatchRes = await dispatchRadarAlerts(report, {
+        telegramBotToken: env.TELEGRAM_BOT_TOKEN?.trim(),
+        telegramChatId: env.TELEGRAM_CHAT_ID?.trim(),
+        webhookUrl: env.ALERT_WEBHOOK_URL?.trim(),
+      });
+      console.log(
+        `Bildirim durumu -> Telegram: ${dispatchRes.sentTelegram ? 'Gönderildi' : 'Yapılandırılmadı'}, Webhook: ${dispatchRes.sentWebhook ? 'Gönderildi' : 'Yapılandırılmadı'}`,
+      );
     }
     return;
   }

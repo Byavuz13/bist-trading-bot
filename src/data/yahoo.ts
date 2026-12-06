@@ -51,7 +51,17 @@ export async function fetchBistCandles(
   symbol: string,
   options: YahooChartOptions = {},
 ): Promise<Candle[]> {
-  const normalized = normalizeBistSymbol(symbol);
+  return fetchYahooCandles(normalizeBistSymbol(symbol), options);
+}
+
+export async function fetchYahooCandles(
+  exactSymbol: string,
+  options: YahooChartOptions = {},
+): Promise<Candle[]> {
+  const normalized = exactSymbol.trim().toUpperCase();
+  if (!normalized) {
+    throw new Error('Symbol cannot be empty');
+  }
   const range = options.range ?? '1y';
   const interval = options.interval ?? '1d';
   const fetchFn = options.fetchImpl ?? fetch;

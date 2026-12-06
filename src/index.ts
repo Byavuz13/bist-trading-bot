@@ -11,3 +11,8 @@ export * from './strategies/macdMomentum.ts';
 export * from './risk/manager.ts';
 export * from './engine/backtester.ts';
 export * from './engine/paperBroker.ts';
+export * from './events/feeds.ts';
+export * from './events/analyzer.ts';
+export * from './events/anomaly.ts';
+export * from './events/notifier.ts';
+export * from './events/radar.ts';

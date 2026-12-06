@@ -22,3 +22,5 @@ jobs:
         run: npm test
       - name: Run offline backtest smoke check
         run: npm run backtest -- --symbol THYAO --offline
+      - name: Run offline event radar smoke check
+        run: npm run radar -- --offline

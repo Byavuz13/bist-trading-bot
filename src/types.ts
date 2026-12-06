@@ -125,3 +125,63 @@ export interface PaperPortfolioState {
   positions: Record<string, Position>;
   trades: TradeRecord[];
 }
+
+export type EventSourceType = 'ARXIV' | 'CISA' | 'RSS' | 'DEMO';
+
+export interface MarketEventItem {
+  id: string;
+  source: EventSourceType;
+  sourceName: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+  url?: string;
+}
+
+export type AlertUrgency = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export interface SectorImpact {
+  sector: string;
+  direction: 'BULLISH' | 'BEARISH' | 'MIXED';
+  score: number; // -1..+1
+  symbols: string[];
+}
+
+export interface AnalyzedEvent {
+  event: MarketEventItem;
+  matchedThemes: string[];
+  urgency: AlertUrgency;
+  overallImpactScore: number; // 0..1 intensity
+  impacts: SectorImpact[];
+  explanation: string;
+}
+
+export interface MarketAnomaly {
+  symbol: string;
+  sector: string;
+  latestClose: number;
+  dailyReturnPct: number;
+  returnZScore: number;
+  volumeRatio: number;
+  severity: 'NORMAL' | 'ELEVATED' | 'EXTREME';
+  direction: 'SPIKE_UP' | 'DROP' | 'FLAT';
+  timestamp: string;
+}
+
+export interface RotationSignal {
+  title: string;
+  fromSector: string;
+  toSector: string;
+  spreadPct: number;
+  description: string;
+}
+
+export interface RadarReport {
+  generatedAt: string;
+  mode: 'LIVE' | 'OFFLINE';
+  eventsScanned: number;
+  alerts: AnalyzedEvent[];
+  anomalies: MarketAnomaly[];
+  rotations: RotationSignal[];
+}
+

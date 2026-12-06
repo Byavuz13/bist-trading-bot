@@ -84,6 +84,21 @@ node src/cli.ts fetch --symbol THYAO --range 2y --out data/THYAO.csv
 npm run backtest -- --symbol THYAO --csv data/THYAO.csv
 ```
 
+### 6. Olay, Makale & Fiyat Anomali Radarı (`radar`)
+
+arXiv (kriptografi/kuantum/AI makaleleri), CISA siber güvenlik duyuruları ve özel RSS akışlarını tarayarak tematik sektör etkilerini, anormal fiyat/hacim sıçramalarını ve sektörler arası rotasyonu yakalar:
+
+```bash
+# Canlı kaynaklarla (arXiv + CISA + Yahoo Finance)
+npm run radar -- --watchlist all
+
+# Çevrimdışı demo (post-kuantum kriptografi şok senaryosu)
+npm run radar -- --offline
+
+# Telegram veya Webhook bildirimiyle
+npm run radar -- --watchlist all --notify
+```
+
 ## Testler
 
 ```bash
@@ -94,11 +109,11 @@ npm test
 
 ```text
 src/
-├── cli.ts                  # Komut satırı arayüzü (backtest, signal, paper, fetch)
+├── cli.ts                  # Komut satırı arayüzü (backtest, signal, paper, fetch, radar)
 ├── config.ts               # .env yapılandırması ve BIST seans saati kontrolü
 ├── types.ts                # Ortak tip tanımları
 ├── data/
-│   ├── yahoo.ts            # Yahoo Finance (.IS) veri çekici
+│   ├── yahoo.ts            # Yahoo Finance (.IS ve global semboller) veri çekici
 │   ├── csv.ts              # CSV veri okuyucu/yazıcı
 │   └── synthetic.ts        # Çevrimdışı sentetik mum üreticisi
 ├── indicators/
@@ -110,6 +125,12 @@ src/
 │   └── macdMomentum.ts     # MACD momentum stratejisi
 ├── risk/
 │   └── manager.ts          # Lot boyutlama, SL/TP, Trailing Stop, Max Drawdown
+├── events/
+│   ├── feeds.ts            # arXiv, CISA KEV ve RSS/Atom akış okuyucu
+│   ├── analyzer.ts         # Tematik makale/haber etki ve aciliyet puanlayıcı
+│   ├── anomaly.ts          # Hacim/getiri Z-Score ve sektör rotasyonu tespitçisi
+│   ├── notifier.ts         # Telegram Bot & Discord/Webhook bildirim gönderici
+│   └── radar.ts            # Olay + piyasa anomalisi birleşik radar motoru
 └── engine/
     ├── backtester.ts       # Bar-bar backtest motoru ve performans metrikleri
     └── paperBroker.ts      # Kalıcı JSON sanal portföy motoru
