@@ -3,7 +3,7 @@ dist/
 coverage/
 .env
 *.log
-data/
+/data/
 portfolio*.json
 !examples/
 .DS_Store
